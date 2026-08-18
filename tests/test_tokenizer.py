@@ -145,7 +145,7 @@ def test_roundtrip_single_unicode_character():
         vocab_path=VOCAB_PATH,
         merges_path=MERGES_PATH,
     )
-    test_string = "馃檭"
+    test_string = "🙃"
     encoded_ids = tokenizer.encode(test_string)
     decoded_string = tokenizer.decode(encoded_ids)
     assert test_string == decoded_string
@@ -157,7 +157,7 @@ def test_single_unicode_character_matches_tiktoken():
         vocab_path=VOCAB_PATH,
         merges_path=MERGES_PATH,
     )
-    test_string = "馃檭"
+    test_string = "🙃"
 
     reference_ids = reference_tokenizer.encode(test_string)
     ids = tokenizer.encode(test_string)
@@ -201,7 +201,7 @@ def test_roundtrip_unicode_string():
         vocab_path=VOCAB_PATH,
         merges_path=MERGES_PATH,
     )
-    test_string = "H茅ll貌 h么w are 眉? 馃檭"
+    test_string = "Héllò hôw are ü? 🙃"
     encoded_ids = tokenizer.encode(test_string)
     decoded_string = tokenizer.decode(encoded_ids)
     assert test_string == decoded_string
@@ -212,7 +212,7 @@ def test_unicode_string_matches_tiktoken():
     tokenizer = get_tokenizer_from_vocab_merges_path(
         vocab_path=VOCAB_PATH, merges_path=MERGES_PATH, special_tokens=["<|endoftext|>"]
     )
-    test_string = "H茅ll貌 h么w are 眉? 馃檭"
+    test_string = "Héllò hôw are ü? 🙃"
 
     reference_ids = reference_tokenizer.encode(test_string)
     ids = tokenizer.encode(test_string)
@@ -226,7 +226,7 @@ def test_roundtrip_unicode_string_with_special_tokens():
     tokenizer = get_tokenizer_from_vocab_merges_path(
         vocab_path=VOCAB_PATH, merges_path=MERGES_PATH, special_tokens=["<|endoftext|>"]
     )
-    test_string = "H茅ll貌 h么w <|endoftext|><|endoftext|> are 眉? 馃檭<|endoftext|>"
+    test_string = "Héllò hôw <|endoftext|><|endoftext|> are ü? 🙃<|endoftext|>"
     encoded_ids = tokenizer.encode(test_string)
     tokenized_string = [tokenizer.decode([x]) for x in encoded_ids]
     # Ensure the special <|endoftext|> token is preserved
@@ -241,7 +241,7 @@ def test_unicode_string_with_special_tokens_matches_tiktoken():
     tokenizer = get_tokenizer_from_vocab_merges_path(
         vocab_path=VOCAB_PATH, merges_path=MERGES_PATH, special_tokens=["<|endoftext|>"]
     )
-    test_string = "H茅ll貌 h么w <|endoftext|><|endoftext|> are 眉? 馃檭<|endoftext|>"
+    test_string = "Héllò hôw <|endoftext|><|endoftext|> are ü? 🙃<|endoftext|>"
 
     reference_ids = reference_tokenizer.encode(test_string, allowed_special={"<|endoftext|>"})
     ids = tokenizer.encode(test_string)
@@ -468,4 +468,3 @@ def _encode(tokenizer, text):
     for just this function. We set the memory limit to 1MB.
     """
     return tokenizer.encode(text)
-
