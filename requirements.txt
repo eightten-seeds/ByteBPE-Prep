@@ -1,0 +1,5 @@
+regex>=2024.4.16
+numpy>=1.26.0
+tiktoken>=0.7.0
+pytest>=8.0.0
+psutil>=5.9.0
