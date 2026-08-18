@@ -58,14 +58,28 @@ def load_trained_tokenizer(vocab_path: str, merges_path: str, special_tokens: Li
     return BPETokenizer(vocab, merges, special_tokens)
 
 def process_corpus(input_txt: str, output_bin: str, tokenizer: BPETokenizer, chunk_size_mb: int = 50):
-    # 1. 内部生成器：负责按块从硬盘读文本
+    # 1. 内部生成器：负责按块从硬盘读文本，并在特殊 Token 边界处安全切分
     def file_chunk_generator(file_path, size):
+        pending = ""
         with open(file_path, "r", encoding="utf-8") as f:
             while True:
                 chunk = f.read(size)
                 if not chunk:
                     break
-                yield chunk
+                pending += chunk
+
+                if tokenizer.special_regex:
+                    matches = list(tokenizer.special_regex.finditer(pending))
+                    if matches:
+                        safe_end = matches[-1].end()
+                        yield pending[:safe_end]
+                        pending = pending[safe_end:]
+                else:
+                    yield pending
+                    pending = ""
+
+            if pending:
+                yield pending
 
     # 2. 检查与准备
     if not os.path.exists(input_txt):
@@ -86,7 +100,6 @@ def process_corpus(input_txt: str, output_bin: str, tokenizer: BPETokenizer, chu
 
     total_tokens = 0
 
-
     # 为了高效写入硬盘，我们依然需要一个小缓存（Buffer）
     # 每积攒 100 万个 Token 写入一次硬盘
     write_batch_size = 1_000_000 
@@ -102,13 +115,11 @@ def process_corpus(input_txt: str, output_bin: str, tokenizer: BPETokenizer, chu
                 total_tokens += len(token_buffer)
                 token_buffer = []
             
-        
         # 处理最后剩余的 buffer
         if token_buffer:
             np_ids = np.array(token_buffer, dtype=np.uint16)
             f_out.write(np_ids.tobytes())
             total_tokens += len(token_buffer)
-
 
     print(f"处理完成！总 Token: {total_tokens}")
 
